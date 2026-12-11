@@ -1,0 +1,206 @@
+[
+ {
+  "directory": "/home/takashi/c-corpus/linux/tools/testing/memblock",
+  "file": "/home/takashi/c-corpus/linux/tools/testing/memblock/main.c",
+  "arguments": [
+   "clang",
+   "-I/home/takashi/c-corpus/linux/tools/testing/memblock",
+   "-I/home/takashi/c-corpus/linux/tools/testing/memblock/../../include",
+   "-Wall",
+   "-O2",
+   "-fsanitize=address",
+   "-fsanitize=undefined",
+   "-D",
+   "CONFIG_PHYS_ADDR_T_64BIT",
+   "-c",
+   "main.c"
+  ]
+ },
+ {
+  "directory": "/home/takashi/c-corpus/linux/tools/testing/memblock",
+  "file": "/home/takashi/c-corpus/linux/tools/testing/memblock/memblock.c",
+  "arguments": [
+   "clang",
+   "-I/home/takashi/c-corpus/linux/tools/testing/memblock",
+   "-I/home/takashi/c-corpus/linux/tools/testing/memblock/../../include",
+   "-Wall",
+   "-O2",
+   "-fsanitize=address",
+   "-fsanitize=undefined",
+   "-D",
+   "CONFIG_PHYS_ADDR_T_64BIT",
+   "-c",
+   "memblock.c"
+  ]
+ },
+ {
+  "directory": "/home/takashi/c-corpus/linux/tools/testing/memblock",
+  "file": "/home/takashi/c-corpus/linux/tools/testing/memblock/lib/slab.c",
+  "arguments": [
+   "clang",
+   "-I/home/takashi/c-corpus/linux/tools/testing/memblock",
+   "-I/home/takashi/c-corpus/linux/tools/testing/memblock/../../include",
+   "-Wall",
+   "-O2",
+   "-fsanitize=address",
+   "-fsanitize=undefined",
+   "-D",
+   "CONFIG_PHYS_ADDR_T_64BIT",
+   "-c",
+   "lib/slab.c"
+  ]
+ },
+ {
+  "directory": "/home/takashi/c-corpus/linux/tools/testing/memblock",
+  "file": "/home/takashi/c-corpus/linux/tools/testing/memblock/mmzone.c",
+  "arguments": [
+   "clang",
+   "-I/home/takashi/c-corpus/linux/tools/testing/memblock",
+   "-I/home/takashi/c-corpus/linux/tools/testing/memblock/../../include",
+   "-Wall",
+   "-O2",
+   "-fsanitize=address",
+   "-fsanitize=undefined",
+   "-D",
+   "CONFIG_PHYS_ADDR_T_64BIT",
+   "-c",
+   "mmzone.c"
+  ]
+ },
+ {
+  "directory": "/home/takashi/c-corpus/linux/tools/testing/memblock",
+  "file": "/home/takashi/c-corpus/linux/tools/lib/slab.c",
+  "arguments": [
+   "clang",
+   "-I/home/takashi/c-corpus/linux/tools/testing/memblock",
+   "-I/home/takashi/c-corpus/linux/tools/testing/memblock/../../include",
+   "-Wall",
+   "-O2",
+   "-fsanitize=address",
+   "-fsanitize=undefined",
+   "-D",
+   "CONFIG_PHYS_ADDR_T_64BIT",
+   "-c",
+   "../../lib/slab.c"
+  ]
+ },
+ {
+  "directory": "/home/takashi/c-corpus/linux/tools/testing/memblock",
+  "file": "/home/takashi/c-corpus/linux/tools/lib/cmdline.c",
+  "arguments": [
+   "clang",
+   "-I/home/takashi/c-corpus/linux/tools/testing/memblock",
+   "-I/home/takashi/c-corpus/linux/tools/testing/memblock/../../include",
+   "-Wall",
+   "-O2",
+   "-fsanitize=address",
+   "-fsanitize=undefined",
+   "-D",
+   "CONFIG_PHYS_ADDR_T_64BIT",
+   "-c",
+   "../../lib/cmdline.c"
+  ]
+ },
+ {
+  "directory": "/home/takashi/c-corpus/linux/tools/testing/memblock",
+  "file": "/home/takashi/c-corpus/linux/tools/testing/memblock/tests/alloc_nid_api.c",
+  "arguments": [
+   "clang",
+   "-I/home/takashi/c-corpus/linux/tools/testing/memblock",
+   "-I/home/takashi/c-corpus/linux/tools/testing/memblock/../../include",
+   "-Wall",
+   "-O2",
+   "-fsanitize=address",
+   "-fsanitize=undefined",
+   "-D",
+   "CONFIG_PHYS_ADDR_T_64BIT",
+   "-c",
+   "tests/alloc_nid_api.c"
+  ]
+ },
+ {
+  "directory": "/home/takashi/c-corpus/linux/tools/testing/memblock",
+  "file": "/home/takashi/c-corpus/linux/tools/testing/memblock/tests/alloc_helpers_api.c",
+  "arguments": [
+   "clang",
+   "-I/home/takashi/c-corpus/linux/tools/testing/memblock",
+   "-I/home/takashi/c-corpus/linux/tools/testing/memblock/../../include",
+   "-Wall",
+   "-O2",
+   "-fsanitize=address",
+   "-fsanitize=undefined",
+   "-D",
+   "CONFIG_PHYS_ADDR_T_64BIT",
+   "-c",
+   "tests/alloc_helpers_api.c"
+  ]
+ },
+ {
+  "directory": "/home/takashi/c-corpus/linux/tools/testing/memblock",
+  "file": "/home/takashi/c-corpus/linux/tools/testing/memblock/tests/alloc_api.c",
+  "arguments": [
+   "clang",
+   "-I/home/takashi/c-corpus/linux/tools/testing/memblock",
+   "-I/home/takashi/c-corpus/linux/tools/testing/memblock/../../include",
+   "-Wall",
+   "-O2",
+   "-fsanitize=address",
+   "-fsanitize=undefined",
+   "-D",
+   "CONFIG_PHYS_ADDR_T_64BIT",
+   "-c",
+   "tests/alloc_api.c"
+  ]
+ },
+ {
+  "directory": "/home/takashi/c-corpus/linux/tools/testing/memblock",
+  "file": "/home/takashi/c-corpus/linux/tools/testing/memblock/tests/basic_api.c",
+  "arguments": [
+   "clang",
+   "-I/home/takashi/c-corpus/linux/tools/testing/memblock",
+   "-I/home/takashi/c-corpus/linux/tools/testing/memblock/../../include",
+   "-Wall",
+   "-O2",
+   "-fsanitize=address",
+   "-fsanitize=undefined",
+   "-D",
+   "CONFIG_PHYS_ADDR_T_64BIT",
+   "-c",
+   "tests/basic_api.c"
+  ]
+ },
+ {
+  "directory": "/home/takashi/c-corpus/linux/tools/testing/memblock",
+  "file": "/home/takashi/c-corpus/linux/tools/testing/memblock/tests/common.c",
+  "arguments": [
+   "clang",
+   "-I/home/takashi/c-corpus/linux/tools/testing/memblock",
+   "-I/home/takashi/c-corpus/linux/tools/testing/memblock/../../include",
+   "-Wall",
+   "-O2",
+   "-fsanitize=address",
+   "-fsanitize=undefined",
+   "-D",
+   "CONFIG_PHYS_ADDR_T_64BIT",
+   "-c",
+   "tests/common.c"
+  ]
+ },
+ {
+  "directory": "/home/takashi/c-corpus/linux/tools/testing/memblock",
+  "file": "/home/takashi/c-corpus/linux/tools/testing/memblock/tests/alloc_exact_nid_api.c",
+  "arguments": [
+   "clang",
+   "-I/home/takashi/c-corpus/linux/tools/testing/memblock",
+   "-I/home/takashi/c-corpus/linux/tools/testing/memblock/../../include",
+   "-Wall",
+   "-O2",
+   "-fsanitize=address",
+   "-fsanitize=undefined",
+   "-D",
+   "CONFIG_PHYS_ADDR_T_64BIT",
+   "-c",
+   "tests/alloc_exact_nid_api.c"
+  ]
+ }
+]

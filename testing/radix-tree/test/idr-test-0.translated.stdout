@@ -1,0 +1,5 @@
+vvv Ignore these warnings
+^^^ Warnings over
+vvv Ignore "not allocated" warnings
+^^^ "not allocated" warnings over
+IDA: 105495366 of 105495366 tests passed

@@ -1,0 +1,46 @@
+cargo-features = ["profile-rustflags"]
+
+[package]
+name = "main"
+version = "0.0.0"
+edition = "2024"
+
+[workspace]
+
+[dependencies.aligned]
+path = "aligned"
+
+[dependencies.bitfields]
+path = "bitfields"
+
+[dependencies.bitint]
+path = "bitint"
+
+[dependencies.num-complex]
+path = "num-complex"
+default-features = false
+
+[dependencies.slate-support]
+path = "slate-support"
+features = ["std"]
+default-features = false
+
+[lints.cargo]
+unused_dependencies = "allow"
+
+[profile.dev]
+overflow-checks = false
+debug-assertions = true
+codegen-units = 256
+rustflags = ["-Zub-checks=no"]
+
+[profile.dev.package.main]
+codegen-units = 4096
+rustflags = ["-Zub-checks=no", "-Zcodegen-source-order", "-Zhuman-readable-cgu-names", "-Zcross-crate-inline-threshold=never", "-Zsanitizer=address", "-Cunsafe-allow-abi-mismatch=sanitizer"]
+
+[profile.release]
+incremental = true
+
+[profile.release.package.main]
+codegen-units = 4096
+rustflags = ["-Zcodegen-source-order", "-Zhuman-readable-cgu-names", "-Zcross-crate-inline-threshold=never", "-Zsanitizer=address", "-Cunsafe-allow-abi-mismatch=sanitizer"]

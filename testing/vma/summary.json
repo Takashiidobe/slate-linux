@@ -1,0 +1,40 @@
+{
+  "project": "linux-vma",
+  "mode": "clang",
+  "stages": {
+    "native": {
+      "status": "ok",
+      "units": 12,
+      "binaries": 1,
+      "seconds": 1.9
+    },
+    "barriers": {
+      "status": "ok",
+      "blocked": 0,
+      "report": "barriers.md"
+    },
+    "translate": {
+      "status": "ok",
+      "failed": [],
+      "log": "translate-<binary>.log",
+      "translate_seconds": 0.7,
+      "native_compile_seconds": 1.8,
+      "translate_over_compile": 0.39,
+      "native_compile_failures": []
+    },
+    "build": {
+      "status": "ok",
+      "failed": [],
+      "log": "build-<binary>.log"
+    },
+    "test": {
+      "status": "ok",
+      "runs": 1,
+      "failures": [],
+      "report": "test.md",
+      "native_seconds": 0.0,
+      "seconds": 0.0,
+      "test_over_native": null
+    }
+  }
+}

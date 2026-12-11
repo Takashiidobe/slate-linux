@@ -1,0 +1,242 @@
+[
+ {
+  "directory": "/home/takashi/c-corpus/linux/tools/testing/radix-tree",
+  "file": "/home/takashi/c-corpus/linux/tools/testing/radix-tree/xarray.c",
+  "arguments": [
+   "clang",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../shared",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../../include",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../../arch/x86/include",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../../../lib",
+   "-g",
+   "-Og",
+   "-Wall",
+   "-D_LGPL_SOURCE",
+   "-fsanitize=address",
+   "-fsanitize=undefined",
+   "-c",
+   "xarray.c"
+  ]
+ },
+ {
+  "directory": "/home/takashi/c-corpus/linux/tools/testing/radix-tree",
+  "file": "/home/takashi/c-corpus/linux/tools/testing/shared/xarray-shared.c",
+  "arguments": [
+   "clang",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../shared",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../../include",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../../arch/x86/include",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../../../lib",
+   "-g",
+   "-Og",
+   "-Wall",
+   "-D_LGPL_SOURCE",
+   "-fsanitize=address",
+   "-fsanitize=undefined",
+   "-c",
+   "../shared/xarray-shared.c"
+  ]
+ },
+ {
+  "directory": "/home/takashi/c-corpus/linux/tools/testing/radix-tree",
+  "file": "/home/takashi/c-corpus/linux/tools/testing/radix-tree/radix-tree.c",
+  "arguments": [
+   "clang",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../shared",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../../include",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../../arch/x86/include",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../../../lib",
+   "-g",
+   "-Og",
+   "-Wall",
+   "-D_LGPL_SOURCE",
+   "-fsanitize=address",
+   "-fsanitize=undefined",
+   "-c",
+   "radix-tree.c"
+  ]
+ },
+ {
+  "directory": "/home/takashi/c-corpus/linux/tools/testing/radix-tree",
+  "file": "/home/takashi/c-corpus/linux/tools/testing/radix-tree/idr.c",
+  "arguments": [
+   "clang",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../shared",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../../include",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../../arch/x86/include",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../../../lib",
+   "-g",
+   "-Og",
+   "-Wall",
+   "-D_LGPL_SOURCE",
+   "-fsanitize=address",
+   "-fsanitize=undefined",
+   "-c",
+   "idr.c"
+  ]
+ },
+ {
+  "directory": "/home/takashi/c-corpus/linux/tools/testing/radix-tree",
+  "file": "/home/takashi/c-corpus/linux/tools/testing/shared/linux.c",
+  "arguments": [
+   "clang",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../shared",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../../include",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../../arch/x86/include",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../../../lib",
+   "-g",
+   "-Og",
+   "-Wall",
+   "-D_LGPL_SOURCE",
+   "-fsanitize=address",
+   "-fsanitize=undefined",
+   "-c",
+   "../shared/linux.c"
+  ]
+ },
+ {
+  "directory": "/home/takashi/c-corpus/linux/tools/testing/radix-tree",
+  "file": "/home/takashi/c-corpus/linux/tools/lib/slab.c",
+  "arguments": [
+   "clang",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../shared",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../../include",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../../arch/x86/include",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../../../lib",
+   "-g",
+   "-Og",
+   "-Wall",
+   "-D_LGPL_SOURCE",
+   "-fsanitize=address",
+   "-fsanitize=undefined",
+   "-c",
+   "../../lib/slab.c"
+  ]
+ },
+ {
+  "directory": "/home/takashi/c-corpus/linux/tools/testing/radix-tree",
+  "file": "/home/takashi/c-corpus/linux/tools/lib/find_bit.c",
+  "arguments": [
+   "clang",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../shared",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../../include",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../../arch/x86/include",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../../../lib",
+   "-g",
+   "-Og",
+   "-Wall",
+   "-D_LGPL_SOURCE",
+   "-fsanitize=address",
+   "-fsanitize=undefined",
+   "-c",
+   "../../lib/find_bit.c"
+  ]
+ },
+ {
+  "directory": "/home/takashi/c-corpus/linux/tools/testing/radix-tree",
+  "file": "/home/takashi/c-corpus/linux/tools/lib/bitmap.c",
+  "arguments": [
+   "clang",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../shared",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../../include",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../../arch/x86/include",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../../../lib",
+   "-g",
+   "-Og",
+   "-Wall",
+   "-D_LGPL_SOURCE",
+   "-fsanitize=address",
+   "-fsanitize=undefined",
+   "-c",
+   "../../lib/bitmap.c"
+  ]
+ },
+ {
+  "directory": "/home/takashi/c-corpus/linux/tools/testing/radix-tree",
+  "file": "/home/takashi/c-corpus/linux/tools/lib/hweight.c",
+  "arguments": [
+   "clang",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../shared",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../../include",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../../arch/x86/include",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../../../lib",
+   "-g",
+   "-Og",
+   "-Wall",
+   "-D_LGPL_SOURCE",
+   "-fsanitize=address",
+   "-fsanitize=undefined",
+   "-c",
+   "../../lib/hweight.c"
+  ]
+ },
+ {
+  "directory": "/home/takashi/c-corpus/linux/tools/testing/radix-tree",
+  "file": "/home/takashi/c-corpus/linux/tools/lib/vsprintf.c",
+  "arguments": [
+   "clang",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../shared",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../../include",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../../arch/x86/include",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../../../lib",
+   "-g",
+   "-Og",
+   "-Wall",
+   "-D_LGPL_SOURCE",
+   "-fsanitize=address",
+   "-fsanitize=undefined",
+   "-c",
+   "../../lib/vsprintf.c"
+  ]
+ },
+ {
+  "directory": "/home/takashi/c-corpus/linux/tools/testing/radix-tree",
+  "file": "/home/takashi/c-corpus/linux/tools/testing/radix-tree/maple.c",
+  "arguments": [
+   "clang",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../shared",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../../include",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../../arch/x86/include",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../../../lib",
+   "-g",
+   "-Og",
+   "-Wall",
+   "-D_LGPL_SOURCE",
+   "-fsanitize=address",
+   "-fsanitize=undefined",
+   "-c",
+   "maple.c"
+  ]
+ },
+ {
+  "directory": "/home/takashi/c-corpus/linux/tools/testing/radix-tree",
+  "file": "/home/takashi/c-corpus/linux/tools/testing/radix-tree/test.c",
+  "arguments": [
+   "clang",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../shared",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../../include",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../../arch/x86/include",
+   "-I/home/takashi/c-corpus/linux/tools/testing/radix-tree/../../../lib",
+   "-g",
+   "-Og",
+   "-Wall",
+   "-D_LGPL_SOURCE",
+   "-fsanitize=address",
+   "-fsanitize=undefined",
+   "-c",
+   "test.c"
+  ]
+ }
+]

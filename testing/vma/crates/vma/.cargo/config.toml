@@ -1,0 +1,4 @@
+[build]
+target = "x86_64-unknown-linux-gnu"
+target-dir = "../../cargo-target"
+rustflags = ["-A", "warnings", "-Clink-arg=-I../shared", "-Clink-arg=-I.", "-Clink-arg=-I../../include", "-Clink-arg=-I../../arch/x86/include", "-Clink-arg=-I../../../lib", "-Clink-arg=-g", "-Clink-arg=-Og", "-Clink-arg=-Wall", "-Clink-arg=-D_LGPL_SOURCE", "-Clink-arg=-fsanitize=address", "-Clink-arg=-fsanitize=undefined", "-Clink-arg=-DNUM_VMA_FLAG_BITS=64", "-Clink-arg=-DNUM_MM_FLAG_BITS=64", "-Clink-arg=-lpthread", "-Clink-arg=-lurcu"]

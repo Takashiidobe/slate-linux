@@ -1,0 +1,53 @@
+{
+  "units": [
+    {
+      "file": "main.c",
+      "module": null
+    },
+    {
+      "file": "memblock.c",
+      "module": "__slate_unit_memblock"
+    },
+    {
+      "file": "lib/slab.c",
+      "module": "__slate_unit_memblock_lib_slab"
+    },
+    {
+      "file": "mmzone.c",
+      "module": "__slate_unit_mmzone"
+    },
+    {
+      "file": "../../lib/slab.c",
+      "module": "__slate_unit_tools_lib_slab"
+    },
+    {
+      "file": "../../lib/cmdline.c",
+      "module": "__slate_unit_cmdline"
+    },
+    {
+      "file": "tests/alloc_nid_api.c",
+      "module": "__slate_unit_alloc_nid_api"
+    },
+    {
+      "file": "tests/alloc_helpers_api.c",
+      "module": "__slate_unit_alloc_helpers_api"
+    },
+    {
+      "file": "tests/alloc_api.c",
+      "module": "__slate_unit_alloc_api"
+    },
+    {
+      "file": "tests/basic_api.c",
+      "module": "__slate_unit_basic_api"
+    },
+    {
+      "file": "tests/common.c",
+      "module": "__slate_unit_common"
+    },
+    {
+      "file": "tests/alloc_exact_nid_api.c",
+      "module": "__slate_unit_alloc_exact_nid_api"
+    }
+  ],
+  "version": 1
+}

@@ -1,0 +1,40 @@
+{
+  "project": "linux-radix-tree",
+  "mode": "clang",
+  "stages": {
+    "native": {
+      "status": "ok",
+      "units": 23,
+      "binaries": 5,
+      "seconds": 3.6
+    },
+    "barriers": {
+      "status": "ok",
+      "blocked": 0,
+      "report": "barriers.md"
+    },
+    "translate": {
+      "status": "ok",
+      "failed": [],
+      "log": "translate-<binary>.log",
+      "translate_seconds": 10.4,
+      "native_compile_seconds": 3.5,
+      "translate_over_compile": 2.97,
+      "native_compile_failures": []
+    },
+    "build": {
+      "status": "ok",
+      "failed": [],
+      "log": "build-<binary>.log"
+    },
+    "test": {
+      "status": "ok",
+      "runs": 5,
+      "failures": [],
+      "report": "test.md",
+      "native_seconds": 165.9,
+      "seconds": 157.0,
+      "test_over_native": 0.95
+    }
+  }
+}

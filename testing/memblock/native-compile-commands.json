@@ -1,0 +1,242 @@
+[
+  {
+    "file": "main.c",
+    "arguments": [
+      "/usr/bin/clang",
+      "-I.",
+      "-I../../include",
+      "-Wall",
+      "-O2",
+      "-fsanitize=address",
+      "-fsanitize=undefined",
+      "-D",
+      "CONFIG_PHYS_ADDR_T_64BIT",
+      "-c",
+      "-o",
+      "main.o",
+      "main.c"
+    ],
+    "directory": "/home/takashi/c-corpus/linux/tools/testing/memblock",
+    "output": "main.o"
+  },
+  {
+    "file": "memblock.c",
+    "arguments": [
+      "/usr/bin/clang",
+      "-I.",
+      "-I../../include",
+      "-Wall",
+      "-O2",
+      "-fsanitize=address",
+      "-fsanitize=undefined",
+      "-D",
+      "CONFIG_PHYS_ADDR_T_64BIT",
+      "-c",
+      "-o",
+      "memblock.o",
+      "memblock.c"
+    ],
+    "directory": "/home/takashi/c-corpus/linux/tools/testing/memblock",
+    "output": "memblock.o"
+  },
+  {
+    "file": "lib/slab.c",
+    "arguments": [
+      "/usr/bin/clang",
+      "-I.",
+      "-I../../include",
+      "-Wall",
+      "-O2",
+      "-fsanitize=address",
+      "-fsanitize=undefined",
+      "-D",
+      "CONFIG_PHYS_ADDR_T_64BIT",
+      "-c",
+      "-o",
+      "lib/slab.o",
+      "lib/slab.c"
+    ],
+    "directory": "/home/takashi/c-corpus/linux/tools/testing/memblock",
+    "output": "lib/slab.o"
+  },
+  {
+    "file": "mmzone.c",
+    "arguments": [
+      "/usr/bin/clang",
+      "-I.",
+      "-I../../include",
+      "-Wall",
+      "-O2",
+      "-fsanitize=address",
+      "-fsanitize=undefined",
+      "-D",
+      "CONFIG_PHYS_ADDR_T_64BIT",
+      "-c",
+      "-o",
+      "mmzone.o",
+      "mmzone.c"
+    ],
+    "directory": "/home/takashi/c-corpus/linux/tools/testing/memblock",
+    "output": "mmzone.o"
+  },
+  {
+    "file": "../../lib/slab.c",
+    "arguments": [
+      "/usr/bin/clang",
+      "-I.",
+      "-I../../include",
+      "-Wall",
+      "-O2",
+      "-fsanitize=address",
+      "-fsanitize=undefined",
+      "-D",
+      "CONFIG_PHYS_ADDR_T_64BIT",
+      "-c",
+      "-o",
+      "slab.o",
+      "../../lib/slab.c"
+    ],
+    "directory": "/home/takashi/c-corpus/linux/tools/testing/memblock",
+    "output": "slab.o"
+  },
+  {
+    "file": "../../lib/cmdline.c",
+    "arguments": [
+      "/usr/bin/clang",
+      "-I.",
+      "-I../../include",
+      "-Wall",
+      "-O2",
+      "-fsanitize=address",
+      "-fsanitize=undefined",
+      "-D",
+      "CONFIG_PHYS_ADDR_T_64BIT",
+      "-c",
+      "-o",
+      "cmdline.o",
+      "../../lib/cmdline.c"
+    ],
+    "directory": "/home/takashi/c-corpus/linux/tools/testing/memblock",
+    "output": "cmdline.o"
+  },
+  {
+    "file": "tests/alloc_nid_api.c",
+    "arguments": [
+      "/usr/bin/clang",
+      "-I.",
+      "-I../../include",
+      "-Wall",
+      "-O2",
+      "-fsanitize=address",
+      "-fsanitize=undefined",
+      "-D",
+      "CONFIG_PHYS_ADDR_T_64BIT",
+      "-c",
+      "-o",
+      "tests/alloc_nid_api.o",
+      "tests/alloc_nid_api.c"
+    ],
+    "directory": "/home/takashi/c-corpus/linux/tools/testing/memblock",
+    "output": "tests/alloc_nid_api.o"
+  },
+  {
+    "file": "tests/alloc_helpers_api.c",
+    "arguments": [
+      "/usr/bin/clang",
+      "-I.",
+      "-I../../include",
+      "-Wall",
+      "-O2",
+      "-fsanitize=address",
+      "-fsanitize=undefined",
+      "-D",
+      "CONFIG_PHYS_ADDR_T_64BIT",
+      "-c",
+      "-o",
+      "tests/alloc_helpers_api.o",
+      "tests/alloc_helpers_api.c"
+    ],
+    "directory": "/home/takashi/c-corpus/linux/tools/testing/memblock",
+    "output": "tests/alloc_helpers_api.o"
+  },
+  {
+    "file": "tests/alloc_api.c",
+    "arguments": [
+      "/usr/bin/clang",
+      "-I.",
+      "-I../../include",
+      "-Wall",
+      "-O2",
+      "-fsanitize=address",
+      "-fsanitize=undefined",
+      "-D",
+      "CONFIG_PHYS_ADDR_T_64BIT",
+      "-c",
+      "-o",
+      "tests/alloc_api.o",
+      "tests/alloc_api.c"
+    ],
+    "directory": "/home/takashi/c-corpus/linux/tools/testing/memblock",
+    "output": "tests/alloc_api.o"
+  },
+  {
+    "file": "tests/basic_api.c",
+    "arguments": [
+      "/usr/bin/clang",
+      "-I.",
+      "-I../../include",
+      "-Wall",
+      "-O2",
+      "-fsanitize=address",
+      "-fsanitize=undefined",
+      "-D",
+      "CONFIG_PHYS_ADDR_T_64BIT",
+      "-c",
+      "-o",
+      "tests/basic_api.o",
+      "tests/basic_api.c"
+    ],
+    "directory": "/home/takashi/c-corpus/linux/tools/testing/memblock",
+    "output": "tests/basic_api.o"
+  },
+  {
+    "file": "tests/common.c",
+    "arguments": [
+      "/usr/bin/clang",
+      "-I.",
+      "-I../../include",
+      "-Wall",
+      "-O2",
+      "-fsanitize=address",
+      "-fsanitize=undefined",
+      "-D",
+      "CONFIG_PHYS_ADDR_T_64BIT",
+      "-c",
+      "-o",
+      "tests/common.o",
+      "tests/common.c"
+    ],
+    "directory": "/home/takashi/c-corpus/linux/tools/testing/memblock",
+    "output": "tests/common.o"
+  },
+  {
+    "file": "tests/alloc_exact_nid_api.c",
+    "arguments": [
+      "/usr/bin/clang",
+      "-I.",
+      "-I../../include",
+      "-Wall",
+      "-O2",
+      "-fsanitize=address",
+      "-fsanitize=undefined",
+      "-D",
+      "CONFIG_PHYS_ADDR_T_64BIT",
+      "-c",
+      "-o",
+      "tests/alloc_exact_nid_api.o",
+      "tests/alloc_exact_nid_api.c"
+    ],
+    "directory": "/home/takashi/c-corpus/linux/tools/testing/memblock",
+    "output": "tests/alloc_exact_nid_api.o"
+  }
+]

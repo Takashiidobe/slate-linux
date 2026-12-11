@@ -1,0 +1,40 @@
+{
+  "project": "linux-memblock",
+  "mode": "clang",
+  "stages": {
+    "native": {
+      "status": "ok",
+      "units": 12,
+      "binaries": 1,
+      "seconds": 0.5
+    },
+    "barriers": {
+      "status": "ok",
+      "blocked": 0,
+      "report": "barriers.md"
+    },
+    "translate": {
+      "status": "ok",
+      "failed": [],
+      "log": "translate-<binary>.log",
+      "translate_seconds": 0.2,
+      "native_compile_seconds": 0.4,
+      "translate_over_compile": 0.5,
+      "native_compile_failures": []
+    },
+    "build": {
+      "status": "ok",
+      "failed": [],
+      "log": "build-<binary>.log"
+    },
+    "test": {
+      "status": "ok",
+      "runs": 2,
+      "failures": [],
+      "report": "test.md",
+      "native_seconds": 0.8,
+      "seconds": 0.8,
+      "test_over_native": 1.0
+    }
+  }
+}

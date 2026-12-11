@@ -1,0 +1,9 @@
+random seed 1
+running tests
+XArray: 159585930 of 159585930 tests passed
+vvv Ignore these warnings
+^^^ Warnings over
+vvv Ignore "not allocated" warnings
+^^^ "not allocated" warnings over
+IDA: 83118219 of 83118219 tests passed
+tests completed
